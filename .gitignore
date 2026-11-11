@@ -14,6 +14,9 @@ artifacts/
 # 页面从 R2 取（assets.vast-eden.ai），本地这份只是上传用的源文件。
 assets/edenlive/*.pdf
 
+# 放在根目录的素材源片（宣传片原片之类）。几百 MB，只是上传 R2 前的中转，同上会撑爆部署。
+/*.mp4
+
 # 凭据。HF 的 write token 只从环境变量读，任何时候都不该落进仓库
 .env
 .env.*

@@ -85,7 +85,8 @@ const ML = ASSETS + 'assets/multilive/';
 /* EdenLive 的素材在 assets/edenlive/clips/ 下。文件名是随机短码，不带分辨率和模型名。
  * 短码与本地 artifacts/ 原文件名的对照在 data/edenlive-clips.md。
  *
- * 宣传片 e64ab20b.mp4 是原片；其余都是同名的 <短码>.avif 动图（60 张共 153MB）：
+ * 宣传片 0b07019b.mp4 是 4K 原片压的 1080p（见 teaser 处的注释）；
+ * 其余都是同名的 <短码>.avif 动图（60 张共 153MB）：
  *   作品带 27 格：clip 前 12 秒（5 秒 wipe + 7 秒生成画面）缩到 500×288，每张约 190KB。
  *     27 路 832×480、约 4Mbps 的视频同时播，带宽供不上。生成命令见 CLAUDE.md「滚动条带」。
  *   四节应用轮播 33 张：整段转，见 app-game 的注释。
@@ -270,9 +271,12 @@ window.SITE_DATA = {
         { label: "Try on Reactor", href: "https://www.reactor.inc/models/eden-live", icon: "demo" },
       ],
 
-      /* 宣传片。TL;DR 之后、摘要之前的那一段。带声音，所以仍是视频，用原片、不转码（117MB）。 */
+      /* 宣传片。TL;DR 之后、摘要之前的那一段。带声音（AAC 192k），所以仍是视频。
+       * 原片是 4K / 2:26 / 470MB，太大，压成 1080p H.264 CRF 20 + 原声（84MB，
+       * 对比下采样到 1080p 的原片 VMAF 98）。换了短码而不是覆盖旧的 e64ab20b.mp4 ——
+       * 旧对象带 7 天缓存，覆盖的话老读者还会看到旧片（见 CLOUDFLARE.md）。 */
       teaser: {
-        src: EL + "e64ab20b.mp4",
+        src: EL + "0b07019b.mp4",
       },
 
       /* 数字以最终模型实测为准，现在填的是对外口径的下限 */
