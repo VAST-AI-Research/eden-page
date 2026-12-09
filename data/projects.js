@@ -611,6 +611,7 @@ window.SITE_DATA = {
         "  author={Huang, Zehuan and Xu, Tian-Xing and Peng, Chunli and " +
         "Zhang, Cheng and Zheng, Zeyi and Song, Yifei and Gu, Zekai and " +
         "Yu, Zhipeng and Wang, Peng and Cao, Yan-Pei},\n" +
+        "  journal={arXiv preprint arXiv:2612.11880},\n" +
         "  year={2026},\n" +
         // TODO: 换成正式的项目页地址（仓库里没写死主站域名，canonical 是运行时
         // 按 location.origin 生成的；素材域名 assets.vast-eden.ai 不是主站）
