@@ -23,6 +23,9 @@
  * pages/ccm-workflow/data/manifest.json 里也写死了同一个地址，换的话两处一起换。 */
 const ASSETS = 'https://assets.vast-eden.ai/';
 
+/* Mira-action 的演示视频与配图由 R2 提供，列表封面保留在 assets/research/。 */
+const MA = ASSETS + 'assets/mira-action/';
+
 /* StereoWorld：assets/stereo-world/{videos,images,stereo_video,stereo_depth,flex_demo,ar_demo,inpaint_demo}/ */
 const SW = ASSETS + 'assets/stereo-world/';
 
@@ -625,6 +628,337 @@ window.SITE_DATA = {
    * sections 是有序数组，type 决定渲染方式，目前支持：
    *   text | figure | gallery | video | compare | table | features | steps  */
   papers: [
+    {
+      "id": "mira-action",
+      "short": "Mira-action",
+      "title": "Mira-action: Canonical Visual Action Maps for Robotic World Models",
+      "subtitle": "We introduce <strong>Mira-action</strong>, a visual action representation that encodes robot motion as canonical coordinate maps (CCMs) aligned with video frames.",
+      "thumb": "assets/research/mira-action.jpg",
+      "authors": [
+        {
+          "name": "Zeyuan He",
+          "affil": [
+            1,
+            2
+          ],
+          "note": "∗"
+        },
+        {
+          "name": "Tianjia Liu",
+          "affil": [
+            1
+          ],
+          "note": "∗"
+        },
+        {
+          "name": "Yang-Tian Sun",
+          "affil": [
+            1
+          ],
+          "note": "∗,†"
+        },
+        {
+          "name": "Zehuan Huang",
+          "affil": [
+            3
+          ]
+        },
+        {
+          "name": "Rui Wang",
+          "affil": [
+            4
+          ],
+          "breakBefore": true
+        },
+        {
+          "name": "Yan-Pei Cao",
+          "affil": [
+            3
+          ]
+        },
+        {
+          "name": "Li Jiang",
+          "affil": [
+            2
+          ]
+        },
+        {
+          "name": "Xiaojuan Qi",
+          "affil": [
+            1
+          ],
+          "note": "‡"
+        }
+      ],
+      "affiliations": [
+        "The University of Hong Kong",
+        "The Chinese University of Hong Kong, Shenzhen",
+        "VAST",
+        "Southern University of Science and Technology"
+      ],
+      "authorNotes": "∗ Equal contribution　† Project leader　‡ Corresponding author",
+      "links": [
+        {
+          "icon": "paper",
+          "label": "Paper",
+          "href": "#"
+        },
+        {
+          "icon": "code",
+          "label": "Code",
+          "href": "#"
+        },
+        {
+          "icon": "hf",
+          "label": "HF Weights",
+          "href": "#"
+        },
+        {
+          "icon": "hf",
+          "label": "HF Paper",
+          "href": "#"
+        }
+      ],
+      "teaser": {
+        "src": MA + 'mira-action-v9.mp4',
+        "poster": MA + 'mira-action-v9.jpg',
+        "controls": true,
+        "autoplay": false,
+        "loop": true,
+        "caption": `<mira-action-player data-asset-base="${MA}">
+                  <link rel="stylesheet" href="pages/mira-action/widgets.css?v=28207ff65c">
+                  <div class="mira-shortcuts">
+                    <div class="mira-explore">
+                      <a class="btn btn--ghost" href="#method">Explore Mira-action</a>
+                      <select class="mira-sections" aria-label="Jump to section" hidden><option value="" disabled selected>Sections</option></select>
+                    </div>
+                    <div class="mira-paper-tools">
+                      <button id="toggle-abstract" type="button" aria-expanded="false" aria-controls="abstract" hidden>Abstract</button>
+                      <a href="#demos"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg>Robot demos</a>
+                      <a href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cite"/></svg>BibTeX</a>
+                    </div>
+                  </div>
+                </mira-action-player>`
+      },
+      "abstract": "<p>Pretrained video diffusion models provide rich priors over motion and interaction, but low-dimensional, embodiment-specific robot commands lack direct alignment with their visual representations. We introduce Mira-action, a visual action representation that expresses robot motion as sequences of pixel-aligned canonical coordinate maps. Each valid robot pixel stores the normalized coordinates of its corresponding surface point in a fixed reference pose, providing consistent surface encoding across time and views independently of texture and illumination. Mira-action serves as both a conditioning signal for action-conditioned world modeling and a prediction target for robot action prediction. This formulation supports action recovery from RGB videos and joint prediction of future videos and visual action maps. Predicted maps are converted into executable actions through either a learned neural decoder or a solver, with the latter exploiting canonical surface correspondences without additional training. Mira-action also provides a common visual format for cross-embodiment training, with robot-specific action decoding. Experiments on RoboTwin 2.0 demonstrate improved video prediction, action recovery, and policy performance, while real-world manipulation experiments demonstrate robustness to visual distractors and changes in object position. Additional RGB-CCM pretraining experiments further suggest that Mira-action is scalable.</p>",
+      "sections": [
+        {
+          "id": "method",
+          "type": "text",
+          "title": "Bridging the gap between vision and action",
+          "eyebrow": "Action representation",
+          "body": `<div class="mira-block">
+            <dialog id="figure-viewer" aria-label="Mira-action overview">
+              <div class="row">
+                <h3>Figure 1</h3>
+                <div class="figure-tools">
+                  <button id="figure-fit">Fit to width</button>
+                  <button id="close-figure" class="round" aria-label="Close figure" autofocus><svg><use href="#close"/></svg></button>
+                </div>
+              </div>
+              <div class="figure-scroll" tabindex="0" role="region" aria-label="Enlarged figure">
+                <img src="${MA}teaser.webp" width="2400" height="751" alt="Mira-action overview and comparisons for action-conditioned world modeling, action recovery and policy execution">
+              </div>
+            </dialog>
+            <div class="row figure-head">
+
+                  <div class="figure-tools">
+                    <button id="zoom-figure" aria-label="Enlarge Figure 1" aria-haspopup="dialog"><svg aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>Zoom</button>
+                    <a href="${MA}teaser.webp" target="_blank" rel="noopener">Original figure ↗</a>
+                  </div>
+                </div>
+
+                <p class="motivation">We introduce <strong>Mira-action</strong>, a visual action representation that encodes robot motion as a sequence of canonical coordinate maps (CCMs). Each robot pixel’s color encodes the 3D position of the corresponding surface point in a fixed reference pose.</p>
+                <section aria-labelledby="why-ccms">
+                  <h3 id="why-ccms">Why this representation?</h3>
+                  <figure class="mira-panel">
+                    <a id="teaser-link" aria-haspopup="dialog" href="${MA}teaser.webp" target="_blank" rel="noopener" aria-label="Enlarge the Mira-action overview">
+                      <img src="${MA}teaser.webp" width="2400" height="751" alt="Robot commands are rendered as CCMs to condition a video model. A neural decoder or solver converts predicted CCMs back into commands.">
+                    </a>
+                  </figure>
+                  <ol class="method-benefits" aria-labelledby="why-ccms">
+                    <li><strong>Compatibility with pretrained video models.</strong> CCMs align with RGB frames and share their latent space, so we can reuse the model’s learned motion priors.</li>
+                    <li><strong>Easier motion learning.</strong> Rendering commands as CCMs shows the model how joint movements translate into pixel motion.</li>
+                    <li><strong>Action recovery without a learned decoder.</strong> A training-free solver uses the robot’s kinematics to turn predicted CCMs into executable commands.</li>
+                  </ol>
+                </section>
+                <section aria-labelledby="representation-comparison">
+                  <h3 id="representation-comparison">Comparison with other visual action representations</h3>
+                  <figure class="mira-panel mira-panel-bottom">
+                    <a aria-haspopup="dialog" href="${MA}teaser.webp" target="_blank" rel="noopener" aria-label="Enlarge the visual action comparison">
+                      <img src="${MA}teaser.webp" width="2400" height="751" alt="RGB masks, 3D pointmaps and canonical correspondence across views and time, with results for world modeling, action recovery and policy execution.">
+                    </a>
+                  </figure>
+                  <div id="map-example">
+                    <dl class="representations">
+                      <div>
+                        <dt>RGB masks</dt>
+                        <dd>A point’s color depends on surface texture and lighting.</dd>
+                      </div>
+                      <div>
+                        <dt>3D pointmaps</dt>
+                        <dd>The same point’s coordinates change as the robot moves.</dd>
+                      </div>
+                      <div>
+                        <dt>Mira-action (CCMs)</dt>
+                        <dd>Each point on the robot’s surface keeps the same color across frames and camera views.</dd>
+                      </div>
+                    </dl>
+                    <figure class="mira-compare" aria-label="Interactive RGB and CCM comparison">
+                      <div class="choices switch" id="cameras" role="group" aria-label="Camera view">
+                        <button data-camera="1" aria-pressed="true">Head</button>
+                        <button data-camera="0" aria-pressed="false">Left wrist</button>
+                        <button data-camera="2" aria-pressed="false">Right wrist</button>
+                      </div>
+                      <div class="compare-view">
+                        <video hidden crossorigin="anonymous" id="source" playsinline muted loop preload="none" src="${MA}lift.mp4" poster="${MA}lift.jpg"></video>
+                        <canvas id="wiper" width="640" height="480" aria-label="Synchronized camera and coordinate map of two arms lifting a pot"></canvas>
+                        <span class="tag">RGB</span><span class="tag right">CCM</span>
+                        <div class="divide" aria-hidden="true"><span>‹&nbsp;›</span></div>
+                        <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Percentage of RGB image revealed">
+                      </div>
+                      <div class="transport"><button class="round" id="liftplay" aria-label="Play comparison"><svg><use href="#play"/></svg></button><input type="range" id="seek" aria-label="Compare frame" value="79" min="0" max="113"><output id="counter">080 / 114</output></div>
+                      <figcaption>Lift Pot · Reference trajectory · Colors scaled per axis for visibility</figcaption>
+                    </figure>
+                  </div>
+                </section>
+            </div>`
+        },
+        {
+          "id": "applications",
+          "type": "text",
+          "title": "Three applications of Mira-action",
+          "eyebrow": "Applications · RoboTwin 2.0",
+          "body": "<div class=\"mira-block\">\n<div class=\"application-overview\">\n\n        <p>Given a task instruction, a video model can use CCMs as inputs or predict them as outputs.</p>\n        <table class=\"application-matrix\" aria-label=\"RGB and CCM inputs and predictions for each application\">\n          <thead>\n            <tr><th scope=\"col\">Application</th><th scope=\"col\">RGB given</th><th scope=\"col\">CCM given</th><th scope=\"col\">Prediction</th></tr>\n          </thead>\n          <tbody>\n            <tr>\n              <th scope=\"row\"><a href=\"#world\">Action-conditioned world modeling</a></th>\n              <td>Initial frame</td><td>Full sequence</td><td>Future RGB frames</td>\n            </tr>\n            <tr>\n              <th scope=\"row\"><a href=\"#recovery\">Action recovery</a></th>\n              <td>Full video</td><td>None</td><td>Full CCM sequence</td>\n            </tr>\n            <tr>\n              <th scope=\"row\"><a href=\"#joint\">Joint generation as a robot policy</a></th>\n              <td>Current frame</td><td>Current map</td><td>Future RGB frames and CCMs</td>\n            </tr>\n          </tbody>\n        </table>\n      </div>\n</div>"
+        },
+        {
+          "id": "world",
+          "type": "text",
+          "title": "Action-conditioned world modeling",
+          "tocDepth": 2,
+          "body": `<div class="mira-block">
+
+            <div class="prediction">
+              <figure>
+                <video id="world-prediction" class="media" width="360" height="360" controls playsinline muted loop preload="none" poster="${MA}world-mira.jpg" src="${MA}world-mira.mp4" aria-label="Mira-action predicts a robot placing a can in a basket"></video>
+                <figcaption>Mira-action prediction · Place Can Basket</figcaption>
+              </figure>
+              <div class="prediction-metrics">
+                <h3>Video prediction quality</h3>
+                <p class="note">RoboTwin 2.0 · Mean PSNR (dB) ↑</p>
+                <div id="world-scores"></div>
+              </div>
+            </div>
+            <details class="architecture">
+              <summary>All five methods and metrics</summary>
+              <div class="comparison" id="video-data"></div>
+            </details>
+            </div>`
+        },
+        {
+          "id": "recovery",
+          "type": "text",
+          "title": "Action recovery",
+          "tocDepth": 2,
+          "body": `<div class="mira-block">
+            <div class="row app-heading">
+
+              <span><strong>+10.0 pp</strong> replay success vs. Direct RGB</span>
+            </div>
+            <figure class="strip" id="recovery-film">
+              <div class="labels"><span>Recorded demonstration</span><span>Direct RGB replay</span><span>Mira-action replay</span></div>
+              <video class="media" controls playsinline muted preload="none" poster="${MA}recovery.jpg" src="${MA}recovery.mp4" aria-label="Place Can Basket. Recorded demonstration, direct RGB replay and Mira-action replay, synchronized by simulation time."></video>
+              <figcaption>
+                <button id="jump-release"><svg aria-hidden="true"><use href="#play"/></svg>Replay from 0:09</button>
+              </figcaption>
+            </figure>
+            <div class="comparison" id="replay-data"></div>
+            <details class="architecture">
+              <summary>Compare final frames</summary>
+              <figure class="paired">
+                <div><img src="${MA}direct.webp" alt="Direct RGB replay ends with an empty basket"><span>Direct RGB</span></div>
+                <div><img src="${MA}recovered.webp" alt="Replay via the predicted maps leaves the can in the basket"><span class="mint">Mira-action</span></div>
+              </figure>
+            </details>
+            </div>`
+        },
+        {
+          "id": "joint",
+          "type": "text",
+          "title": "Joint generation as a robot policy",
+          "tocDepth": 2,
+          "body": "<div class=\"mira-block\">\n<div class=\"row app-heading\">\n\n  <a class=\"button\" href=\"#demos\"><svg><use href=\"#play\"/></svg>Watch demos</a>\n</div>\n<div class=\"row policy-heading\">\n  <h3>Policy success without RGB-CCM pretraining</h3>\n</div>\n<p class=\"policy-claim\"><strong>Mira-action outperforms the other visual action representations</strong> in mean success rate across eight RoboTwin 2.0 tasks. With the neural decoder, it leads Pointmap by 16.2 percentage points and RGB mask (MVA) by 22.6.</p>\n<div class=\"comparison\" id=\"representation-data\"></div>\n<p class=\"note\">Each RoboTwin 2.0 task uses 50 clean demonstrations and 100 randomized trials with unseen instructions.</p>\n</div>"
+        },
+        {
+          "id": "pretraining",
+          "type": "text",
+          "title": "Does Mira-action scale with more data?",
+          "eyebrow": "Data scaling",
+          "body": "<div class=\"mira-block\">\n<p class=\"lead\">To test <strong>Mira-action’s scalability</strong>, we pretrain the video backbone on over 500 hours of real and simulated robot trajectories. The model learns to jointly predict RGB frames and CCMs across multiple embodiments.</p>\n<div class=\"pretraining-data\">\n  <div class=\"row policy-heading\">\n    <h3>Pretraining data</h3>\n    <span>526.77 hours · 79,400 episodes · 1 epoch</span>\n  </div>\n  <div class=\"mix\" aria-hidden=\"true\"><i style=\"width:50.25%\"></i><i style=\"width:22.67%\"></i><i style=\"width:17.34%\"></i><i style=\"width:9.74%\"></i></div>\n  <dl class=\"datasets\">\n    <div><dt>DROID</dt><dd>50.25%</dd><dd>Real single arm<br>35,758 episodes</dd></div>\n    <div><dt>AgiBot World Beta</dt><dd>22.67%</dd><dd>Real dual arm<br>4,140 episodes</dd></div>\n    <div><dt>TableVerse Franka</dt><dd>17.34%</dd><dd>Simulated single arm<br>23,804 episodes</dd></div>\n    <div><dt>TableVerse ALOHA</dt><dd>9.74%</dd><dd>Simulated dual arm<br>15,698 episodes</dd></div>\n  </dl>\n  <p class=\"note\">Source fractions across 5,179,473 nine-frame training windows.</p>\n  <details class=\"architecture\"><summary>Data selection, pose alignment, sampling and training</summary>\n    <p id=\"pretraining-details\"><strong>Pretraining data.</strong> To encourage generalization across robots and scenes, we extend cross-embodiment training to both real and simulated trajectories. Our real-world data include 35,758 successful single-arm DROID episodes with PointWorld calibration for two external cameras and one wrist camera. For dual-arm manipulation, we select 4,140 AgiBot World Beta tabletop episodes with DreamTrue calibration for the head and both wrist cameras.</p>\n    <p>To diversify object layouts, we use 3,992 TableVerse scenes to generate manipulation trajectories for Franka and ALOHA in MuJoCo. From two tabletop views and an object list, GPT-6.2 Astra proposes manipulation tasks. We vary object positions and use inverse kinematics to plan action trajectories and retain 39,502 episodes.</p>\n    <p><strong>Aligning canonical poses across embodiments.</strong> To facilitate the learning of shared motion patterns across embodiments, we align each robot’s rest pose with ALOHA’s when computing canonical coordinates. This alignment assigns similar CCM colors to corresponding robot parts, encouraging the model to transfer motion knowledge across embodiments. Franka’s single arm aligns with ALOHA’s left arm. For dual-arm robots, we align both arms with their counterparts. We match arm and gripper orientations as closely as geometry and joint limits allow.</p>\n    <p><strong>Window sampling.</strong> For each trajectory, we draw an initial offset uniformly from {0, 1, 2, 3} frames. Each window contains nine frames (<var>t</var>, <var>t</var> + 4, …, <var>t</var> + 32). We use a window stride of four to reduce training time per epoch while retaining nearly the same temporal coverage of each trajectory as a stride of one.</p>\n    <p>DROID provides two external views and one wrist view per episode. To reduce training cost while preserving viewpoint diversity, we retain the wrist view and sample one external view uniformly at random for each window. Each external view appears in roughly half of the DROID windows. We shuffle all 5,179,473 windows without reweighting sources.</p>\n    <p><strong>Pretraining.</strong> We initialize Wan2.2 from OpenWAM Foundation and pretrain it for one epoch on 32 NVIDIA A800 GPUs. We use FSDP with hybrid sharding and a global batch size of 1,344.</p>\n    <div id=\"mix-table\"></div>\n  </details>\n</div>\n\n<section class=\"policy-block\" id=\"results\" aria-labelledby=\"results-title\">\n\n  <div class=\"split finding\">\n    <div>\n      <h3 id=\"results-title\"><span>64.75%</span> success with the solver</h3>\n      <p>With RGB-CCM pretraining, mean success rises by <strong>29.25 percentage points</strong> for the solver and <strong>12.65 points</strong> for the neural decoder. These gains suggest that Mira-action can scale to larger, more diverse robot datasets.</p>\n    </div>\n    <figure class=\"slope\">\n      <h4>Mean success across eight tasks</h4>\n      <div id=\"gain-data\"></div>\n    </figure>\n  </div>\n  <p class=\"note\">Each RoboTwin 2.0 task uses 50 clean demonstrations and 100 randomized trials with unseen instructions.</p>\n  <div class=\"benchmark\" id=\"all-tasks\">\n    <div class=\"row\"><h3>RoboTwin 2.0 success rates</h3><div class=\"select\"><select id=\"policy-task\" aria-label=\"Compare policy success by task\"></select></div></div>\n    <div id=\"data\" aria-live=\"polite\"></div>\n    <div class=\"row see-trial\"><span>Bold scores mark the best result in each group.</span><a class=\"button\" id=\"see-task\" href=\"#demos\"><svg><use href=\"#play\"/></svg>Watch demos</a></div>\n  </div>\n</section>\n</div>"
+        },
+        {
+          "id": "demos",
+          "type": "text",
+          "title": "Mira-action in simulation and on a real robot",
+          "body": `<div class="mira-block">
+            <div class="row rollout-heading">
+              <h3>RoboTwin 2.0 · Solver</h3>
+              <div class="select"><select id="task-list" aria-label="RoboTwin rollout task"></select></div>
+            </div>
+            <figure class="strip" id="episode"></figure>
+            <div class="row trial-info">
+              <span>RGB-CCM pretraining <strong>1 epoch</strong></span>
+              <span>Fine-tuning <strong>5 epochs</strong></span>
+              <span>Mean success <strong>64.75%</strong></span>
+              <a href="#all-tasks">All task results ↑</a>
+            </div>
+            <section id="hardware">
+              <h3>Real robot · Unitree G1-D · Neural decoder</h3>
+              <div class="twocol hardware">
+                <figure>
+                  <video class="media" src="${MA}fruit.mp4" poster="${MA}fruit.jpg" controls muted playsinline loop preload="none" aria-label="Unitree G1-D picks up the red apple among distractors"></video>
+                  <figcaption><h4>Apple · Distractors</h4><div class="pair"><strong>Mira-action 8/10</strong><span>Fast-WAM 4/10</span></div></figcaption>
+                </figure>
+                <figure>
+                  <video class="media" src="${MA}cup.mp4" poster="${MA}cup.jpg" controls muted playsinline loop preload="none" aria-label="Unitree G1-D picks up the red cup"></video>
+                  <figcaption><h4>Cup · New positions</h4><div class="pair"><strong>Mira-action 7/10</strong><span>Fast-WAM 2/10</span></div></figcaption>
+                </figure>
+              </div>
+            </section>
+            </div>`
+        },
+        {
+          "id": "transfer",
+          "type": "text",
+          "title": "Can the same representation transfer to a new robot or a new task?",
+          "eyebrow": "Generalization",
+          "body": "<div class=\"mira-block\">\n<div class=\"transfer-questions\">\n      <a href=\"#held-out\">New robot <span>Train on four robots, test on a fifth.</span></a>\n      <a href=\"#zero-shot\">New task <span>Use the pretrained model directly on Franka.</span></a>\n    </div>\n</div>"
+        },
+        {
+          "id": "held-out",
+          "type": "text",
+          "title": "Cross-embodiment transfer (4 → 1)",
+          "tocDepth": 2,
+          "body": "<div class=\"mira-block\">\n\n<p class=\"lead\">Trained on four robots, Mira-action uses the fifth robot’s geometry to recover actions without training a new decoder. It outperforms OpenWAM on all three tasks for both held-out robots.</p>\n<div id=\"transfer-scores\" role=\"group\" aria-label=\"Mean success on held-out robots\"></div>\n<p class=\"note\">Mean success across three RoboTwin 2.0 tasks · 100 randomized trials per task and robot</p>\n<details class=\"architecture\">\n  <summary>Success rates by task</summary>\n  <div class=\"twocol transfer-grid\">\n    <div><h4>Aloha-AgileX</h4><div id=\"transfer-aloha\"></div></div>\n    <div><h4>Piper</h4><div id=\"transfer-piper\"></div></div>\n  </div>\n</details>\n</div>"
+        },
+        {
+          "id": "zero-shot",
+          "type": "text",
+          "title": "Zero-shot manipulation on Franka",
+          "tocDepth": 2,
+          "body": "<div class=\"mira-block\">\n\n<p class=\"lead\">We use the pretrained video model <strong>without task-specific fine-tuning</strong>. In five new MuJoCo scenes, a solver converts the predicted maps into Franka commands.</p>\n<div role=\"group\" aria-label=\"Zero-shot demonstrations\" id=\"zero-select\"></div>\n<figure class=\"display\">\n  <div class=\"labels two\"><span>Executed motion</span><span>Predicted + measured CCM</span></div>\n  <video id=\"zero\" class=\"media\" controls muted playsinline loop preload=\"none\" aria-label=\"Franka robot execution with paired coordinate maps\"></video>\n  <figcaption id=\"zero-note\" aria-live=\"polite\"></figcaption>\n</figure>\n<p class=\"note\">These are selected successes after tuning scene layouts, instructions and execution heuristics. In one independent rerun per scene, only the tower task succeeded again.</p>\n</div>"
+        },
+        {
+          "id": "outlook",
+          "type": "text",
+          "title": "Rethinking actions in world action models",
+          "eyebrow": "Outlook",
+          "body": "<div class=\"mira-block\">\n<p>When action and visual representations are poorly aligned, world action models (WAMs) may struggle to use pretrained video priors to generalize to new settings.</p>\n<p>Mira-action bridges this gap with a <strong>pixel-aligned representation of the robot’s intrinsic geometry</strong>. It enables efficient conversion between visual action maps and control signals such as joint angles.</p>\n<p>Mira-action generalizes across scenes and robot embodiments. Gains from RGB-CCM pretraining suggest it can scale. We hope these findings encourage the community to <strong>rethink robotic world models from a new perspective</strong>.</p>\n</div>"
+        }
+      ],
+      "bibtex": "@misc{he2026miraaction,\n  title  = {{Mira-action}: Canonical Visual Action Maps for Robotic World Models},\n  author = {He, Zeyuan and Liu, Tianjia and Sun, Yang-Tian and Huang, Zehuan and\n            Wang, Rui and Cao, Yan-Pei and Jiang, Li and Qi, Xiaojuan},\n  year   = {2026}\n}"
+    },
+
     {
     id: 'optd',
     thumb: 'assets/research/optd.jpg',

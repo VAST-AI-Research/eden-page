@@ -14,6 +14,9 @@ artifacts/
 # 页面从 R2 取（assets.vast-eden.ai），本地这份只是上传用的源文件。
 assets/edenlive/*.pdf
 
+# Mira-action 原始媒体只用于制作和上传，网页使用 R2，列表封面在 assets/research/。
+/assets/mira-action/
+
 # 放在根目录的素材源片（宣传片原片之类）。几百 MB，只是上传 R2 前的中转，同上会撑爆部署。
 /*.mp4
 
