@@ -2338,12 +2338,12 @@
     });
   }
 
-  // Only load the interactive demos when the Mira-action detail is mounted.
+  // Only load the interactive demos when the Mira-Action detail is mounted.
   // Keep browser APIs out of projects.js, which the preview metadata reader also loads.
   if (window.customElements && !customElements.get('mira-action-player')) {
     customElements.define('mira-action-player', class extends HTMLElement {
       async connectedCallback() {
-        const { mount } = await import('../pages/mira-action/interactive.js?v=28183275ae');
+        const { mount } = await import('../pages/mira-action/interactive.js?v=6df47a1808');
         if (this.isConnected && !this.dispose) this.dispose = mount(this);
       }
 

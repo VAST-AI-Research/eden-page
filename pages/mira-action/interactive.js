@@ -1,4 +1,4 @@
-// Only runs inside the Mira-action research detail. Eden supplies the video,
+// Only runs inside the Mira-Action research detail. Eden supplies the video,
 // author notes, navigation, article layout, citation block and footer.
 export function mount(component) {
   const frame = component.closest('figure').querySelector('.frame');
@@ -8,7 +8,7 @@ export function mount(component) {
   film.id='project-video';
   film.width=1920;
   film.height=1080;
-  film.setAttribute('aria-label','Mira-action project video');
+  film.setAttribute('aria-label','Mira-Action project video');
   frame.insertAdjacentHTML('beforeend',"<div id=\"film-controls\" hidden>\n        <div class=\"film-timeline\">\n          <div id=\"film-parts\" role=\"group\" aria-label=\"Video chapters\"></div>\n          <div id=\"film-seek\" role=\"slider\" aria-label=\"Seek project video\" aria-controls=\"project-video\" tabindex=\"0\" aria-valuemin=\"0\" aria-valuemax=\"104.5\" aria-valuenow=\"0\"></div>\n          <span id=\"film-preview\" aria-hidden=\"true\" hidden></span>\n        </div>\n        <div class=\"film-toolbar\">\n          <button id=\"film-play\" aria-label=\"Play project video\" aria-controls=\"project-video\"><svg aria-hidden=\"true\"><use href=\"#play\"/></svg></button>\n          <span class=\"film-clock\"><span id=\"film-elapsed\">0:00</span> / <span id=\"film-total\">1:44</span></span>\n          <label class=\"film-picker\"><span id=\"film-scene\"></span><select id=\"film-scenes\" aria-label=\"Jump to a scene\"></select></label>\n          <select id=\"film-speed\" aria-label=\"Playback speed\">\n            <option value=\"0.5\">0.5×</option><option value=\"0.75\">0.75×</option><option value=\"1\" selected>1×</option>\n            <option value=\"1.25\">1.25×</option><option value=\"1.5\">1.5×</option><option value=\"2\">2×</option>\n          </select>\n          <button id=\"film-full\" aria-label=\"Enter fullscreen\"><svg aria-hidden=\"true\"><path d=\"M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6\"/></svg></button>\n        </div>\n      </div>");
   component.insertAdjacentHTML('beforeend',"<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\"><defs><symbol id=\"play\" viewBox=\"0 0 24 24\"><path d=\"M6 4.9c0-1.4 1.3-2.1 2.5-1.4l12 7.1c1.1.6 1.1 2.1 0 2.8l-12 7.1C7.3 21.2 6 20.5 6 19Z\" fill=\"currentColor\" stroke=\"none\"/></symbol>\n<symbol id=\"pause\" viewBox=\"0 0 24 24\"><path stroke=\"none\" fill=\"currentColor\" d=\"M5.5 4h4.4v16H5.5zm8.6 0h4.4v16h-4.4z\"/></symbol>\n<symbol id=\"close\" viewBox=\"0 0 24 24\"><path d=\"M5 5 19 19M5 19 19 5\"/></symbol>\n<symbol id=\"cite\" viewBox=\"0 0 24 24\"><rect x=\"8\" y=\"8\" width=\"13\" height=\"14\" rx=\"2\"/><path d=\"M16 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h.3\"/></symbol></defs></svg>");
   const $=selector=>document.querySelector(selector);
@@ -50,11 +50,24 @@ export function mount(component) {
     const panel=e.currentTarget.getBoundingClientRect();
     const x=e.detail?e.clientX:panel.left+panel.width/2;
     const y=e.detail?e.clientY:panel.top+panel.height/2;
+    if(e.currentTarget.closest('.mira-architecture')){
+      const original=figurePane.querySelector('img'), title=overview.querySelector('h3');
+      const name=overview.getAttribute('aria-label'), heading=title.textContent;
+      const enlarged=image.cloneNode(true);
+      original.replaceWith(enlarged);
+      title.textContent='Applications';
+      overview.setAttribute('aria-label','Three applications of Mira-Action');
+      overview.addEventListener('close',()=>{
+        enlarged.replaceWith(original);
+        title.textContent=heading;
+        overview.setAttribute('aria-label',name);
+      },{once:true});
+    }
     overview.showModal();
     if(rect)sizeFigure(false,(x-rect.left)/rect.width,(y-rect.top)/rect.height);
     else sizeFigure(false);
   }
-  all('.mira-panel a, #zoom-figure').forEach(trigger=>trigger.addEventListener('click',openFigure));
+  all('.mira-panel a, #zoom-figure, .mira-architecture a').forEach(trigger=>trigger.addEventListener('click',openFigure));
   fit.onclick=()=>sizeFigure(!figurePane.classList.contains('fit'));
   $('#close-figure').onclick=()=>overview.close();
   overview.onclick=e=>{if(e.target===overview)overview.close()};
@@ -394,35 +407,12 @@ export function mount(component) {
   }
   rollouts.onchange=()=>setEpisode(rollouts.value,true);
   const replay=$('#recovery-film video');
-  const releaseButton=$('#jump-release');
-  const playAtRelease=()=>{replay.currentTime=9};
-  releaseButton.onclick=async()=>{
-    const src=replay.src;
-    // Some static servers send the whole file but expose no seekable range.
-    if(/^https?:/.test(src) && (!replay.seekable.length || replay.seekable.end(0)<9)){
-      releaseButton.disabled=true;
-      try{
-        const response=await fetch(src);
-        if(response.ok){
-          const movie=await response.blob();
-          if(!replay.isConnected||replay.src!==src)return;
-          replay.src=URL.createObjectURL(movie);
-        }
-      }catch{ /* Keep the native media URL if the browser blocks fetch. */ }
-      finally{releaseButton.disabled=false}
-    }
-    if(replay.readyState>=1)playAtRelease();
-    else replay.addEventListener('loadedmetadata',playAtRelease,{once:true});
-    tryPlay(replay);
-  };
   function renderFilms(){
-    const file=assetBase+(narrow.matches?'recovery-reel':'recovery');
-    if(replay.getAttribute('src')!==file+'.mp4'){
+    const src=assetBase+(narrow.matches?'recovery-reel-19e245de11.mp4':'recovery.mp4');
+    if(replay.getAttribute('src')!==src){
       const t=replay.currentTime,playing=!replay.paused;
-      if(replay.src.startsWith('blob:'))URL.revokeObjectURL(replay.src);
-      replay.removeEventListener('loadedmetadata',playAtRelease);
-      replay.poster=file+'.jpg';
-      replay.src=file+'.mp4';
+      replay.poster=assetBase+(narrow.matches?'recovery-reel-1e05ad6162.jpg':'recovery.jpg');
+      replay.src=src;
       if(t)replay.currentTime=t;
       if(playing)tryPlay(replay);
     }
@@ -442,8 +432,8 @@ export function mount(component) {
     none:{title:'No robot data pretraining',precision:1,rows:[
       ['Fast-WAM',0.9,0,0,7,0,0,0,0,0],
       ['AHA-WAM',6,0,0,19,27,0,0,0,2],
-      ['Mira-action · solver',13.5,7,4,51,15,6,5,17,3],
-      ['Mira-action · neural',25.6,68,16,38,26,18,4,29,6],
+      ['Mira-Action · solver',13.5,7,4,51,15,6,5,17,3],
+      ['Mira-Action · neural',25.6,68,16,38,26,18,4,29,6],
     ]},
     robot:{title:'Robot data pretraining without CCMs',precision:1,rows:[
       ['X-WAM',23.5,13,21,52,40,11,0,36,15],
@@ -453,12 +443,12 @@ export function mount(component) {
       ['MVA · neural',25.5,40,20,31,16,37,5,51,4],
       ['Pointmap · solver',16.3,46,11,35,13,17,1,5,2],
       ['Pointmap · neural',31.9,45,14,47,27,29,16,55,22],
-      ['Mira-action · solver',35.5,71,6,79,34,53,1,29,11],
-      ['Mira-action · neural',48.1,75,50,61,46,52,16,62,23],
+      ['Mira-Action · solver',35.5,71,6,79,34,53,1,29,11],
+      ['Mira-Action · neural',48.1,75,50,61,46,52,16,62,23],
     ]},
     ccm:{title:'Additional RGB-CCM pretraining',precision:2,rows:[
-      ['Mira-action · neural',60.75,86,40,66,69,85,37,81,22],
-      ['Mira-action · solver',latestOverall,...latest],
+      ['Mira-Action · neural',60.75,86,40,66,69,85,37,81,22],
+      ['Mira-Action · solver',latestOverall,...latest],
     ]},
   };
 
@@ -471,16 +461,16 @@ export function mount(component) {
     $(target).innerHTML='<div class="table-wrap" tabindex="0"><table aria-label="'+caption+'"><thead>'+line(head,true)+'</thead><tbody>'+rows.map(r=>line(r)).join('')+'</tbody></table></div>';
   }
   // Use the same measurements in the summary and the detailed tables.
-  const videoScores=[['Mira-action','27.4462','0.8143','0.1153'],['Pointmap','27.2133','0.8111','0.1159'],['MVA','26.6289','0.8094','0.1094'],['Image-to-video','24.6573','0.7674','0.1658'],['Ctrl-World','24.2569','0.7481','0.2019']];
+  const videoScores=[['Mira-Action','27.4462','0.8143','0.1153'],['Pointmap','27.2133','0.8111','0.1159'],['MVA','26.6289','0.8094','0.1094'],['Image-to-video','24.6573','0.7674','0.1658'],['Ctrl-World','24.2569','0.7481','0.2019']];
   table('#video-data','Action-conditioned world modeling metrics',['Method','PSNR (dB) ↑','SSIM ↑','LPIPS ↓'],videoScores);
 
   function scoreLine(name, label, maximum){
-    const ours=name==='Mira-action';
+    const ours=name==='Mira-Action';
     return '<div class="score-line'+(ours?' ours':'')+'"><span>'+name+'</span><b>'+label+'</b>'+
       bar(100*parseFloat(label)/maximum,ours?'solver':'neural')+'</div>';
   }
   $('#world-scores').innerHTML=videoScores
-    .filter(([name])=>['Mira-action','Image-to-video','Ctrl-World'].includes(name))
+    .filter(([name])=>['Mira-Action','Image-to-video','Ctrl-World'].includes(name))
     .map(([name,psnr])=>scoreLine(name,Number(psnr).toFixed(2),30)).join('');
   const zeroShot={
     aloha:[['Place Burger Fries','6%','22%'],['Click Bell','11%','43%'],['Dump Bin Bigbin','17%','24%'],['Overall','11.3%','29.7%']],
@@ -489,9 +479,9 @@ export function mount(component) {
   for(const [key,name] of [['aloha','Aloha-AgileX'],['piper','Piper']]){
     const [,baseline,mira]=zeroShot[key].at(-1);
     $('#transfer-scores').insertAdjacentHTML('beforeend',
-      '<figure><h4>'+name+'</h4>'+scoreLine('Mira-action',mira,30)+scoreLine('OpenWAM',baseline,30)+
+      '<figure><h4>'+name+'</h4>'+scoreLine('Mira-Action',mira,30)+scoreLine('OpenWAM',baseline,30)+
       '<div class="score-axis" aria-hidden="true"><span>0%</span><span>10%</span><span>20%</span><span>30%</span></div></figure>');
-    table('#transfer-'+key,'Success rates on held-out '+name,['Task','OpenWAM','Mira-action'],zeroShot[key]);
+    table('#transfer-'+key,'Success rates on held-out '+name,['Task','OpenWAM','Mira-Action'],zeroShot[key]);
   }
   table('#mix-table','Pretraining samples by source',['Source','Hours','Windows'],[
     ['DROID','290.20','2,602,738'],['AgiBot World Beta','87.66','1,174,093'],['TableVerse Franka','100.43','898,005'],['TableVerse ALOHA','48.48','504,637'],['Total','526.77','5,179,473']
@@ -500,15 +490,15 @@ export function mount(component) {
     return '<div class="bar '+style+'" aria-hidden="true"><i style="--v:'+value+'%"></i></div>';
   }
   table('#replay-data','Action recovery on 800 demonstrations',['Method','Action MAE ↓','Replay success ↑'],[
-    ['Mira-action','0.01653','88.5%'],
+    ['Mira-Action','0.01653','88.5%'],
     ['Direct RGB','0.02229','78.5%'],
     ['Expert replay','—','93.0%']
   ]);
   const meanScore=(method,group='robot')=>policyGroups[group].rows.find(row=>row[0]===method)[1];
-  const neuralBase=meanScore('Mira-action · neural');
-  const solverBase=meanScore('Mira-action · solver');
+  const neuralBase=meanScore('Mira-Action · neural');
+  const solverBase=meanScore('Mira-Action · solver');
   table('#representation-data','Mean success on eight tasks without RGB-CCM pretraining',['Visual action','Neural decoder ↑','Solver ↑'],[
-    ['Mira-action',neuralBase+'%',solverBase+'%'],
+    ['Mira-Action',neuralBase+'%',solverBase+'%'],
     ['Pointmap',meanScore('Pointmap · neural')+'%',meanScore('Pointmap · solver')+'%'],
     ['RGB mask (MVA)',meanScore('MVA · neural')+'%','—']
   ]);
@@ -516,7 +506,7 @@ export function mount(component) {
   function drawPolicyGains(){
     const series=[
       {name:'Solver',key:'solver',before:solverBase,after:latestOverall},
-      {name:'Neural decoder',key:'neural',before:neuralBase,after:meanScore('Mira-action · neural','ccm')}
+      {name:'Neural decoder',key:'neural',before:neuralBase,after:meanScore('Mira-Action · neural','ccm')}
     ];
     const delta=d=>(d.after-d.before).toFixed(2);
     const y=value=>12+(70-value)*5.3;
@@ -619,7 +609,7 @@ export function mount(component) {
     return true;
   }
   // Keep Eden's links and depth. Reuse the short labels in the mobile picker.
-  const menuLabels=new Map([["#method","Action representation"],["#applications","Applications"],["#world","World modeling"],["#recovery","Action recovery"],["#joint","Robot policy"],["#pretraining","Data scaling"],["#demos","Robot demos"],["#transfer","Generalization"],["#held-out","Cross-embodiment"],["#zero-shot","Zero-shot on Franka"],["#outlook","Outlook"]]);
+  const menuLabels=new Map([["#method","Action representation"],["#applications","Applications"],["#world","World modeling"],["#recovery","Action recovery"],["#joint","Robot policy"],["#pretraining","Data scaling"],["#demos","Robot demos"],["#transfer","Generalization"],["#held-out","Cross-embodiment transfer"],["#zero-shot","Zero-shot on Franka"],["#outlook","Outlook"]]);
   const sections=component.querySelector('.mira-sections');
   for(const link of main.querySelectorAll('#toc a[href^="#"]')){
     const label=menuLabels.get(link.hash);
